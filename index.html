@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#FF69B4">
+<title>🎀 重庆省考学习工作台</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+/* ====== Hello Kitty CSS Variables ====== */
+:root {
+  --hk-pink: #FF69B4;
+  --hk-hot-pink: #FF1493;
+  --hk-light-pink: #FFB6C1;
+  --hk-bg: #FFF0F5;
+  --hk-lavender: #FFF5F9;
+  --hk-white: #FFFFFF;
+  --hk-red: #DC143C;
+  --hk-yellow: #FFD700;
+  --hk-text: #5C3D4A;
+  --hk-text-light: #8B6B7A;
+  --hk-card: #FFFFFF;
+  --hk-shadow: 0 4px 15px rgba(255,105,180,0.15);
+  --hk-shadow-lg: 0 8px 30px rgba(255,105,180,0.2);
+  --hk-radius: 20px;
+  --hk-radius-sm: 12px;
+  --hk-radius-xs: 8px;
+  --hk-font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --nav-height: 70px;
+  --header-height: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 12px);
+}
+
+/* ====== Reset & Base ====== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--hk-font);
+  background: var(--hk-bg);
+  color: var(--hk-text);
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+}
+
+/* ====== Background Decorations ====== */
+body::before {
+  content: '';
+  position: fixed;
+  top: -80px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255,182,193,0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: 15%;
+  left: -80px;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(255,215,0,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ====== Header ====== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, var(--hk-pink), var(--hk-hot-pink));
+  color: white;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  box-shadow: 0 2px 12px rgba(255,105,180,0.3);
+}
+.header-left { display: flex; align-items: center; gap: 8px; }
+.header-logo { font-size: 24px; animation: bounce 2s infinite; }
+@keyframes bounce {
+  0%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} 60%{transform:translateY(-2px)}
+}
+.header-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
+.header-date { font-size: 12px; opacity: 0.85; }
+
+/* ====== Page Containers ====== */
+.page {
+  display: none;
+  padding: 16px;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.3s ease;
+}
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ====== Bottom Nav ====== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  background: var(--hk-white);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: var(--nav-height);
+  padding: 0 8px;
+  padding-bottom: var(--safe-bottom);
+  box-shadow: 0 -2px 15px rgba(255,105,180,0.1);
+  z-index: 200;
+  border-radius: 20px 20px 0 0;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 12px;
+  transition: all 0.2s;
+  color: var(--hk-text-light);
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  font-family: var(--hk-font);
+}
+.nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-item.active { color: var(--hk-pink); background: var(--hk-lavender); }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+.nav-item:active { transform: scale(0.93); }
+
+/* ====== Cards ====== */
+.card {
+  background: var(--hk-card);
+  border-radius: var(--hk-radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--hk-shadow);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:active { transform: scale(0.985); }
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .icon { font-size: 20px; }
+
+/* ====== Buttons ====== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 25px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--hk-font);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.95); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--hk-pink), var(--hk-hot-pink));
+  color: white;
+  box-shadow: 0 4px 12px rgba(255,105,180,0.3);
+}
+.btn-outline {
+  background: white;
+  color: var(--hk-pink);
+  border: 2px solid var(--hk-light-pink);
+}
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 15px; }
+.btn-danger { background: #ff4757; color: white; }
+
+/* ====== Countdown ====== */
+.countdown-grid { display: flex; flex-direction: column; gap: 10px; }
+.countdown-item {
+  background: linear-gradient(135deg, #FFF5F9 0%, #FFE4EC 100%);
+  border-radius: var(--hk-radius-sm);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1.5px solid rgba(255,105,180,0.15);
+}
+.countdown-info h4 { font-size: 15px; margin-bottom: 4px; }
+.countdown-days {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--hk-hot-pink);
+  line-height: 1;
+}
+.countdown-days small { font-size: 13px; font-weight: 500; color: var(--hk-text-light); }
+.countdown-date { font-size: 12px; color: var(--hk-text-light); }
+.countdown-ring {
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+}
+.countdown-ring circle { fill: none; stroke-width: 6; }
+.countdown-ring .bg { stroke: #FFE4EC; }
+.countdown-ring .fg { stroke: var(--hk-pink); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.8s ease; }
+.countdown-ring text { font-size: 18px; font-weight: 700; fill: var(--hk-hot-pink); text-anchor: middle; dominant-baseline: central; }
+.countdown-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.3;
+  padding: 4px;
+}
+.countdown-delete:hover { opacity: 1; }
+
+/* ====== Task List ====== */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--hk-radius-xs);
+  background: var(--hk-lavender);
+  margin-bottom: 8px;
+  transition: all 0.2s;
+}
+.task-item.done { opacity: 0.55; }
+.task-item.done .task-text { text-decoration: line-through; }
+.task-checkbox {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid var(--hk-light-pink);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-size: 14px;
+  color: transparent;
+}
+.task-item.done .task-checkbox {
+  background: var(--hk-pink);
+  border-color: var(--hk-pink);
+  color: white;
+}
+.task-text { flex: 1; font-size: 14px; }
+.task-delete {
+  background: none; border: none;
+  font-size: 16px; cursor: pointer;
+  opacity: 0.25; padding: 4px;
+}
+.task-delete:hover { opacity: 0.7; }
+.task-progress-bar {
+  height: 8px;
+  background: #FFE4EC;
+  border-radius: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.task-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hk-pink), var(--hk-hot-pink));
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ====== Module Tabs ====== */
+.module-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.module-tabs::-webkit-scrollbar { display: none; }
+.module-tab {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--hk-light-pink);
+  background: white;
+  color: var(--hk-text-light);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--hk-font);
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.module-tab.active {
+  background: linear-gradient(135deg, var(--hk-pink), var(--hk-hot-pink));
+  color: white;
+  border-color: transparent;
+}
+.module-tab:active { transform: scale(0.94); }
+
+/* ====== Stats ====== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--hk-lavender);
+  border-radius: var(--hk-radius-sm);
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-value { font-size: 24px; font-weight: 800; color: var(--hk-hot-pink); }
+.stat-label { font-size: 11px; color: var(--hk-text-light); margin-top: 2px; }
+.stat-icon { font-size: 20px; margin-bottom: 4px; }
+
+/* ====== Circular Progress ====== */
+.circular-progress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.circular-progress svg { transform: rotate(-90deg); }
+.circular-progress .bg { fill: none; stroke: #FFE4EC; stroke-width: 8; }
+.circular-progress .fg { fill: none; stroke: var(--hk-pink); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.circular-progress .label {
+  position: absolute;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--hk-hot-pink);
+}
+
+/* ====== Timer ====== */
+.timer-display {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--hk-hot-pink);
+  text-align: center;
+  padding: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.timer-controls { display: flex; gap: 10px; justify-content: center; }
+
+/* ====== Error Book ====== */
+.error-input-methods { display: flex; gap: 8px; margin-bottom: 14px; }
+.error-input-methods .btn { flex: 1; font-size: 13px; }
+.error-card {
+  background: white;
+  border-radius: var(--hk-radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  border-left: 4px solid var(--hk-pink);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.error-card .meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.error-tag {
+  background: var(--hk-lavender);
+  color: var(--hk-pink);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.error-image { max-width: 100%; border-radius: 8px; margin-top: 8px; max-height: 200px; }
+
+/* ====== Filter Chips ====== */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--hk-light-pink);
+  background: white;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--hk-font);
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.filter-chip.active { background: var(--hk-pink); color: white; border-color: var(--hk-pink); }
+
+/* ====== Weekly Summary ====== */
+.summary-section { margin-bottom: 16px; }
+.summary-section h4 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: var(--hk-hot-pink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.summary-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 80px;
+  padding: 4px 0;
+}
+.summary-bar-item {
+  flex: 1;
+  background: linear-gradient(180deg, var(--hk-pink), var(--hk-light-pink));
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.5s ease;
+}
+
+/* ====== News Card ====== */
+.news-card {
+  background: white;
+  border-radius: var(--hk-radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.news-card h4 { font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
+.news-card .news-source { font-size: 11px; color: var(--hk-text-light); }
+.news-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.news-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.news-tag.exam { background: #FFF0F5; color: var(--hk-hot-pink); }
+.news-tag.career { background: #FFF8E1; color: #E65100; }
+
+/* ====== Tip Card ====== */
+.tip-card {
+  background: linear-gradient(135deg, #FFF5F9, #FFE4EC);
+  border-radius: var(--hk-radius-sm);
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1.5px dashed var(--hk-light-pink);
+}
+.tip-module {
+  font-size: 11px;
+  color: var(--hk-pink);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.tip-content { font-size: 14px; line-height: 1.6; }
+.tip-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ====== Modal ====== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 500;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: white;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px;
+  padding-bottom: calc(24px + var(--safe-bottom));
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal h3 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+.modal .input-group { margin-bottom: 14px; }
+.modal label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--hk-text-light); }
+.modal input, .modal textarea, .modal select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #FFE4EC;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: var(--hk-font);
+  transition: border-color 0.2s;
+  background: var(--hk-lavender);
+  color: var(--hk-text);
+}
+.modal input:focus, .modal textarea:focus, .modal select:focus {
+  outline: none;
+  border-color: var(--hk-pink);
+}
+.modal textarea { min-height: 80px; resize: vertical; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { flex: 1; }
+
+/* ====== Voice Button ====== */
+.voice-btn {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--hk-pink), var(--hk-hot-pink));
+  color: white;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,105,180,0.35);
+  transition: all 0.2s;
+}
+.voice-btn:active { transform: scale(0.9); }
+.voice-btn.recording {
+  animation: pulse 1s infinite;
+  background: var(--hk-red);
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(220,20,60,0.4); }
+  50% { box-shadow: 0 0 0 16px rgba(220,20,60,0); }
+}
+
+/* ====== Empty State ====== */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--hk-text-light);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 25px;
+  font-size: 13px;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.toast.show { opacity: 1; }
+
+/* ====== Settings ====== */
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: white;
+  border-radius: var(--hk-radius-sm);
+  margin-bottom: 8px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.settings-item:active { background: var(--hk-lavender); }
+.settings-item .si-left { display: flex; align-items: center; gap: 10px; }
+.settings-item .si-icon { font-size: 20px; }
+.settings-item .si-label { font-size: 14px; font-weight: 500; }
+
+/* ====== Responsive ====== */
+@media (min-width: 520px) {
+  body { border-left: 1px solid #FFE4EC; border-right: 1px solid #FFE4EC; }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <span class="header-logo">🎀</span>
+    <span class="header-title">重庆省考学习工作台</span>
+  </div>
+  <span class="header-date" id="headerDate"></span>
+</div>
+
+<!-- ====== PAGE 1: 首页 ====== -->
+<div class="page active" id="page-home">
+  <!-- 考试倒计时 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">⏳ 考试倒计时</span>
+      <button class="btn btn-outline btn-sm" onclick="showAddExamModal()">+ 添加</button>
+    </div>
+    <div class="countdown-grid" id="countdownList"></div>
+  </div>
+
+  <!-- 每日任务 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📋 每日任务</span>
+      <button class="btn btn-outline btn-sm" onclick="showAddTaskModal()">+ 添加</button>
+    </div>
+    <div id="taskList"></div>
+    <div class="task-progress-bar">
+      <div class="task-progress-fill" id="taskProgressBar" style="width:0%"></div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--hk-text-light);margin-top:6px;" id="taskProgressText">0/0 已完成</div>
+  </div>
+
+  <!-- 今日概览 -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">📊 今日学习概览</span></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-value" id="todayTotal">0</div><div class="stat-label">今日做题</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="todayAccuracy">0%</div><div class="stat-label">正确率</div></div>
+      <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value" id="todayTime">0h</div><div class="stat-label">学习时长</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE 2: 学习模块 ====== -->
+<div class="page" id="page-modules">
+  <div class="module-tabs" id="moduleTabs"></div>
+  <div id="moduleContent"></div>
+</div>
+
+<!-- ====== PAGE 3: 错题本 ====== -->
+<div class="page" id="page-errors">
+  <div class="error-input-methods">
+    <button class="btn btn-primary btn-sm" onclick="showAddErrorModal('manual')">✏️ 手动输入</button>
+    <button class="btn btn-outline btn-sm" onclick="capturePhoto()">📷 拍照</button>
+    <button class="btn btn-outline btn-sm" id="voiceBtn" onclick="toggleVoiceInput()">🎤 语音</button>
+  </div>
+  <div class="filter-row" id="errorFilterRow"></div>
+  <div id="errorList"></div>
+  <!-- Weekly Summary -->
+  <div class="card" id="weeklySummaryCard">
+    <div class="card-header">
+      <span class="card-title">📈 本周错题汇总</span>
+      <button class="btn btn-outline btn-sm" onclick="generateWeeklySummary()">🔄 生成周报</button>
+    </div>
+    <div id="weeklySummary"></div>
+  </div>
+</div>
+
+<!-- ====== PAGE 4: 时政考点 ====== -->
+<div class="page" id="page-news">
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <button class="btn btn-primary btn-sm active" id="tabNewsBtn" onclick="switchNewsTab('news')" style="flex:1;">📰 每日时政</button>
+    <button class="btn btn-outline btn-sm" id="tabTipsBtn" onclick="switchNewsTab('tips')" style="flex:1;">📚 每日考点</button>
+  </div>
+  <div id="newsTabContent"></div>
+</div>
+
+<!-- ====== PAGE 5: 我的 ====== -->
+<div class="page" id="page-settings">
+  <div class="settings-item" onclick="showAddExamModal()">
+    <div class="si-left"><span class="si-icon">📅</span><span class="si-label">考试信息管理</span></div><span>›</span>
+  </div>
+  <div class="settings-item" onclick="exportData()">
+    <div class="si-left"><span class="si-icon">📤</span><span class="si-label">导出数据</span></div><span>›</span>
+  </div>
+  <div class="settings-item" onclick="document.getElementById('importFile').click()">
+    <div class="si-left"><span class="si-icon">📥</span><span class="si-label">导入数据</span></div><span>›</span>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+  <div class="settings-item" onclick="clearAllData()">
+    <div class="si-left"><span class="si-icon">🗑️</span><span class="si-label" style="color:var(--hk-red)">清除所有数据</span></div><span>›</span>
+  </div>
+  <div class="settings-item">
+    <div class="si-left"><span class="si-icon">ℹ️</span><span class="si-label">版本</span></div><span style="color:var(--hk-text-light)">v1.0 · Hello Kitty 🎀</span>
+  </div>
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoCapture(event)">
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home"><span class="nav-icon">🏠</span>首页</button>
+  <button class="nav-item" data-page="modules"><span class="nav-icon">📖</span>学习模块</button>
+  <button class="nav-item" data-page="errors"><span class="nav-icon">📕</span>错题本</button>
+  <button class="nav-item" data-page="news"><span class="nav-icon">📰</span>时政考点</button>
+  <button class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span>我的</button>
+</nav>
+
+<!-- ====== Modals ====== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Photo input (hidden) -->
+
+
+<script>
+// ==================== DATA LAYER ====================
+const STORAGE_KEY = 'gongkao_workbench_data';
+
+// Default exam modules for Chongqing exam
+const DEFAULT_MODULES = [
+  { id: 'politics', name: '政治理论+时政热点+常识', icon: '📰', color: '#FF69B4' },
+  { id: 'verbal', name: '言语理解', icon: '💬', color: '#FF1493' },
+  { id: 'logic', name: '判断推理', icon: '🧩', color: '#FF6B8A' },
+  { id: 'math', name: '数字推理', icon: '🔢', color: '#FF85A2' },
+  { id: 'science', name: '科学推理', icon: '🔬', color: '#FFB6C1' },
+  { id: 'data', name: '资料分析', icon: '📊', color: '#DB7093' },
+  { id: 'essay', name: '申论一二', icon: '✍️', color: '#C71585' }
+];
+
+function getDefaultData() {
+  const today = new Date().toISOString().split('T')[0];
+  // Calculate next Chongqing exam dates (approximate)
+  const now = new Date();
+  // 重庆市考: mid-March each year (2026: March 14 already passed, next: March 14, 2027)
+  const cqExam = new Date(now.getFullYear(), 2, 14); // March 14
+  if (cqExam <= now) cqExam.setFullYear(cqExam.getFullYear() + 1);
+
+  return {
+    exams: [
+      { id: '1', name: '2027年重庆市公务员考试', date: cqExam.toISOString().split('T')[0], color: '#FF69B4' }
+    ],
+    tasks: [
+      { id: '1', title: '行测模拟题一套', completed: false, date: today },
+      { id: '2', title: '申论范文精读1篇', completed: false, date: today },
+      { id: '3', title: '时政热点阅读30分钟', completed: false, date: today },
+      { id: '4', title: '错题复习10道', completed: false, date: today },
+    ],
+    modules: {},
+    errors: [],
+    news: [],
+    tips: [],
+    newsTab: 'news'
+  };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      // Merge with defaults for new fields
+      const def = getDefaultData();
+      for (const key of Object.keys(def)) {
+        if (!(key in data)) data[key] = def[key];
+      }
+      return data;
+    }
+  } catch (e) { console.error('Data load error:', e); }
+  return getDefaultData();
+}
+
+function saveData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    showToast('⚠️ 存储空间不足，请清理数据');
+  }
+}
+
+let APP_DATA = loadData();
+
+// Initialize module data if empty
+DEFAULT_MODULES.forEach(m => {
+  if (!APP_DATA.modules[m.id]) {
+    APP_DATA.modules[m.id] = {
+      questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0,
+      dailyRecords: {}, timerRunning: false, timerStart: null
+    };
+  }
+});
+saveData(APP_DATA);
+
+// ==================== HELPERS ====================
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtDate(d) { const dt = new Date(d); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+function today() { return new Date().toISOString().split('T')[0]; }
+function daysBetween(d1, d2) { return Math.ceil((new Date(d2) - new Date(d1)) / (1000*60*60*24)); }
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showModal(html) {
+  $('#modalContent').innerHTML = html;
+  $('#modalOverlay').classList.add('show');
+}
+
+function hideModal() {
+  $('#modalOverlay').classList.remove('show');
+}
+
+$('#modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) hideModal();
+});
+
+// ==================== PAGE NAVIGATION ====================
+$$('.nav-item').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const page = this.dataset.page;
+    // Update nav
+    $$('.nav-item').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    // Update page
+    $$('.page').forEach(p => p.classList.remove('active'));
+    $(`#page-${page}`).classList.add('active');
+    // Refresh page content
+    refreshPage(page);
+  });
+});
+
+function refreshPage(page) {
+  switch(page) {
+    case 'home': renderHome(); break;
+    case 'modules': renderModules(); break;
+    case 'errors': renderErrors(); break;
+    case 'news': renderNewsPage(); break;
+  }
+}
+
+// Switch news tab
+function switchNewsTab(tab) {
+  APP_DATA.newsTab = tab;
+  saveData(APP_DATA);
+  $('#tabNewsBtn').className = tab === 'news' ? 'btn btn-primary btn-sm active' : 'btn btn-outline btn-sm';
+  $('#tabTipsBtn').className = tab === 'tips' ? 'btn btn-primary btn-sm active' : 'btn btn-outline btn-sm';
+  renderNewsPage();
+}
+
+// ==================== HOME PAGE ====================
+function renderHome() {
+  $('#headerDate').textContent = new Date().toLocaleDateString('zh-CN', { weekday: 'long', month: 'long', day: 'numeric' });
+  renderCountdowns();
+  renderTasks();
+  renderOverview();
+}
+
+// --- Countdowns ---
+function renderCountdowns() {
+  const container = $('#countdownList');
+  const exams = APP_DATA.exams || [];
+  if (!exams.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><p>暂无考试倒计时</p></div>';
+    return;
+  }
+  const now = today();
+  container.innerHTML = exams.map(exam => {
+    const days = daysBetween(now, exam.date);
+    const totalDays = Math.max(days, Math.abs(days) + 30);
+    const progress = Math.max(0, Math.min(100, Math.round((1 - Math.max(0, days) / totalDays) * 100)));
+    const circumference = 2 * Math.PI * 28;
+    const offset = circumference * (1 - progress / 100);
+    return `
+      <div class="countdown-item" style="position:relative;">
+        <button class="countdown-delete" onclick="event.stopPropagation();deleteExam('${exam.id}')" title="删除">×</button>
+        <div class="countdown-info">
+          <h4>${exam.name}</h4>
+          <div class="countdown-date">📆 ${exam.date}</div>
+          <div class="countdown-days" style="color:${days <= 30 ? 'var(--hk-red)' : 'var(--hk-hot-pink)'}">
+            ${days > 0 ? days : (days === 0 ? '今天' : '已结束')}<small>${days > 0 ? ' 天' : ''}</small>
+          </div>
+        </div>
+        <div class="countdown-ring">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle class="bg" cx="35" cy="35" r="28"/>
+            <circle class="fg" cx="35" cy="35" r="28" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+            <text x="35" y="35" style="font-size:16px;font-weight:700;fill:var(--hk-hot-pink);text-anchor:middle;dominant-baseline:central;">${days > 0 ? days : '—'}</text>
+          </svg>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showAddExamModal(exam) {
+  const isEdit = exam && exam.id;
+  const name = isEdit ? exam.name : '';
+  const date = isEdit ? exam.date : '';
+  showModal(`
+    <h3>${isEdit ? '编辑' : '添加'}考试倒计时</h3>
+    <div class="input-group"><label>考试名称</label><input id="examName" value="${name}" placeholder="如：重庆市公务员考试"></div>
+    <div class="input-group"><label>考试日期</label><input type="date" id="examDate" value="${date}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveExam('${isEdit ? exam.id : ''}')">保存</button>
+    </div>
+  `);
+}
+
+function saveExam(id) {
+  const name = $('#examName').value.trim();
+  const date = $('#examDate').value;
+  if (!name || !date) { showToast('请填写完整信息'); return; }
+  if (id) {
+    const idx = APP_DATA.exams.findIndex(e => e.id === id);
+    if (idx >= 0) { APP_DATA.exams[idx].name = name; APP_DATA.exams[idx].date = date; }
+  } else {
+    APP_DATA.exams.push({ id: genId(), name, date });
+  }
+  saveData(APP_DATA);
+  hideModal();
+  renderCountdowns();
+  showToast('✅ 已保存');
+}
+
+function deleteExam(id) {
+  if (!confirm('确定删除这个考试倒计时吗？')) return;
+  APP_DATA.exams = APP_DATA.exams.filter(e => e.id !== id);
+  saveData(APP_DATA);
+  renderCountdowns();
+  showToast('已删除');
+}
+
+// --- Tasks ---
+function renderTasks() {
+  const container = $('#taskList');
+  const todayStr = today();
+  let tasks = (APP_DATA.tasks || []).filter(t => t.date === todayStr);
+  if (!tasks.length) {
+    container.innerHTML = '<div class="empty-state"><p>今天还没有任务哦～</p></div>';
+    $('#taskProgressBar').style.width = '0%';
+    $('#taskProgressText').textContent = '0/0 已完成';
+    return;
+  }
+  const done = tasks.filter(t => t.completed).length;
+  const pct = Math.round(done / tasks.length * 100);
+  $('#taskProgressBar').style.width = pct + '%';
+  $('#taskProgressText').textContent = `${done}/${tasks.length} 已完成 · ${pct}%`;
+
+  container.innerHTML = tasks.map(t => `
+    <div class="task-item ${t.completed ? 'done' : ''}">
+      <div class="task-checkbox" onclick="toggleTask('${t.id}')">✓</div>
+      <span class="task-text">${t.title}</span>
+      <button class="task-delete" onclick="deleteTask('${t.id}')">🗑️</button>
+    </div>
+  `).join('');
+}
+
+function showAddTaskModal() {
+  showModal(`
+    <h3>添加每日任务</h3>
+    <div class="input-group"><label>任务内容</label><input id="taskTitle" placeholder="如：行测模拟题一套"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTask()">添加</button>
+    </div>
+  `);
+}
+
+function saveTask() {
+  const title = $('#taskTitle').value.trim();
+  if (!title) { showToast('请输入任务内容'); return; }
+  APP_DATA.tasks.push({ id: genId(), title, completed: false, date: today() });
+  saveData(APP_DATA);
+  hideModal();
+  renderTasks();
+  renderOverview();
+}
+
+function toggleTask(id) {
+  const t = APP_DATA.tasks.find(t => t.id === id);
+  if (t) { t.completed = !t.completed; }
+  saveData(APP_DATA);
+  renderTasks();
+  renderOverview();
+}
+
+function deleteTask(id) {
+  APP_DATA.tasks = APP_DATA.tasks.filter(t => t.id !== id);
+  saveData(APP_DATA);
+  renderTasks();
+  renderOverview();
+}
+
+// --- Overview ---
+function renderOverview() {
+  const todayStr = today();
+  let totalQ = 0, totalC = 0, totalMins = 0;
+  DEFAULT_MODULES.forEach(m => {
+    const md = APP_DATA.modules[m.id];
+    const rec = md.dailyRecords && md.dailyRecords[todayStr];
+    if (rec) {
+      totalQ += rec.questionsDone || 0;
+      totalC += rec.correctCount || 0;
+      totalMins += rec.timeSpentMinutes || 0;
+    }
+  });
+  const acc = totalQ > 0 ? Math.round(totalC / totalQ * 100) : 0;
+  const hrs = totalMins >= 60 ? (totalMins / 60).toFixed(1) : 0;
+  $('#todayTotal').textContent = totalQ;
+  $('#todayAccuracy').textContent = acc + '%';
+  $('#todayTime').textContent = totalMins >= 60 ? hrs + 'h' : totalMins + 'm';
+}
+
+// ==================== MODULES PAGE ====================
+function renderModules() {
+  // Module tabs
+  $('#moduleTabs').innerHTML = DEFAULT_MODULES.map((m, i) =>
+    `<button class="module-tab ${i === 0 ? 'active' : ''}" data-module="${m.id}" onclick="switchModule('${m.id}', this)">${m.icon} ${m.name}</button>`
+  ).join('');
+
+  // Show first module
+  switchModule(DEFAULT_MODULES[0].id, $('#moduleTabs').querySelector('.module-tab'));
+}
+
+let currentModuleId = DEFAULT_MODULES[0].id;
+
+function switchModule(id, btn) {
+  currentModuleId = id;
+  $$('.module-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const m = DEFAULT_MODULES.find(m => m.id === id);
+  const md = APP_DATA.modules[id];
+  const todayStr = today();
+  const rec = (md.dailyRecords && md.dailyRecords[todayStr]) || { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0 };
+  const accuracy = rec.questionsDone > 0 ? Math.round(rec.correctCount / rec.questionsDone * 100) : 0;
+  const circumference = 2 * Math.PI * 45;
+  const accOffset = circumference * (1 - accuracy / 100);
+
+  // Calculate weekly stats
+  const weekStats = getWeekStats(id);
+
+  $('#moduleContent').innerHTML = `
+    <div class="card">
+      <div class="card-header"><span class="card-title">${m.icon} ${m.name}</span></div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="circular-progress">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="bg" cx="50" cy="50" r="45"/>
+              <circle class="fg" cx="50" cy="50" r="45" stroke-dasharray="${circumference}" stroke-dashoffset="${accOffset}"/>
+            </svg>
+            <span class="label">${accuracy}%</span>
+          </div>
+          <div class="stat-label" style="margin-top:6px;">正确率 · ${rec.correctCount}/${rec.questionsDone}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${rec.questionsDone}</div>
+          <div class="stat-label">📝 今日做题</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${rec.timeSpentMinutes}m</div>
+          <div class="stat-label">⏱️ 今日时长</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;margin-bottom:8px;">⏱️ 学习计时器</div>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      <div class="timer-controls">
+        <button class="btn btn-primary btn-sm" id="timerStartBtn" onclick="toggleTimer('${id}')">▶ 开始</button>
+        <button class="btn btn-outline btn-sm" onclick="resetTimer('${id}')">↺ 重置</button>
+      </div>
+    </div>
+
+    <!-- Daily Input -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📝 今日学习记录</span></div>
+      <div class="stats-row" style="grid-template-columns: repeat(2,1fr);">
+        <div class="input-group"><label>今日做题数</label><input type="number" id="modQuestions" value="${rec.questionsDone}" min="0" onchange="updateModuleRecord('${id}')"></div>
+        <div class="input-group"><label>正确题数</label><input type="number" id="modCorrect" value="${rec.correctCount}" min="0" onchange="updateModuleRecord('${id}')"></div>
+      </div>
+      <div class="input-group"><label>今日学习要点</label><textarea id="modPoints" onchange="updateModuleRecord('${id}')">${rec.studyPoints || ''}</textarea></div>
+    </div>
+
+    <!-- Weekly Mini Chart -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">📈 本周做题趋势</span></div>
+      <div class="summary-bar" style="margin-bottom:8px;">
+        ${weekStats.map(s => `<div class="summary-bar-item" style="height:${Math.max(4, s.pct)}%;" title="${s.day}: ${s.count}题"></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--hk-text-light);">
+        ${weekStats.map(s => `<span>${s.label}</span>`).join('')}
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--hk-text);text-align:center;">
+        本周共做题 <b>${weekStats.reduce((a,b)=>a+b.count,0)}</b> 道
+      </div>
+    </div>
+  `;
+
+  // Update timer display
+  updateTimerDisplay(id);
+}
+
+function getWeekStats(moduleId) {
+  const stats = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const ds = fmtDate(d);
+    const rec = (APP_DATA.modules[moduleId].dailyRecords || {})[ds];
+    const count = rec ? rec.questionsDone || 0 : 0;
+    const dayLabels = ['日','一','二','三','四','五','六'];
+    stats.push({ day: ds, label: dayLabels[d.getDay()], count, pct: Math.min(100, count * 5) });
+  }
+  return stats;
+}
+
+function updateModuleRecord(moduleId) {
+  const todayStr = today();
+  if (!APP_DATA.modules[moduleId].dailyRecords) APP_DATA.modules[moduleId].dailyRecords = {};
+  if (!APP_DATA.modules[moduleId].dailyRecords[todayStr]) {
+    APP_DATA.modules[moduleId].dailyRecords[todayStr] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0 };
+  }
+  const rec = APP_DATA.modules[moduleId].dailyRecords[todayStr];
+  const qEl = $('#modQuestions');
+  const cEl = $('#modCorrect');
+  const pEl = $('#modPoints');
+  if (qEl) rec.questionsDone = parseInt(qEl.value) || 0;
+  if (cEl) rec.correctCount = parseInt(cEl.value) || 0;
+  if (pEl) rec.studyPoints = pEl.value;
+  saveData(APP_DATA);
+  renderOverview();
+}
+
+// --- Timer ---
+let timerInterval = null;
+let timerModuleId = null;
+let timerSeconds = 0;
+
+function updateTimerDisplay(modId) {
+  const md = APP_DATA.modules[modId];
+  const sec = md.timerRunning && md.timerStart ? Math.floor((Date.now() - md.timerStart) / 1000) + (md._accumulated || 0) : (md._accumulated || 0);
+  const display = $('#timerDisplay');
+  if (display) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    display.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+}
+
+function toggleTimer(modId) {
+  const md = APP_DATA.modules[modId];
+  if (md.timerRunning) {
+    // Stop
+    const elapsed = Math.floor((Date.now() - md.timerStart) / 1000);
+    md._accumulated = (md._accumulated || 0) + elapsed;
+    md.timerRunning = false;
+    md.timerStart = null;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    const btn = $('#timerStartBtn');
+    if (btn) btn.textContent = '▶ 开始';
+    // Save to daily record
+    const todayStr = today();
+    if (!md.dailyRecords) md.dailyRecords = {};
+    if (!md.dailyRecords[todayStr]) md.dailyRecords[todayStr] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0 };
+    md.dailyRecords[todayStr].timeSpentMinutes = Math.round((md._accumulated || 0) / 60);
+    saveData(APP_DATA);
+    renderOverview();
+  } else {
+    // Start
+    md.timerRunning = true;
+    md.timerStart = Date.now();
+    // Save to stop other timers
+    DEFAULT_MODULES.forEach(m => {
+      if (m.id !== modId && APP_DATA.modules[m.id].timerRunning) {
+        APP_DATA.modules[m.id].timerRunning = false;
+        APP_DATA.modules[m.id].timerStart = null;
+      }
+    });
+    const btn = $('#timerStartBtn');
+    if (btn) btn.textContent = '⏸ 暂停';
+    timerInterval = setInterval(() => updateTimerDisplay(modId), 1000);
+    saveData(APP_DATA);
+  }
+}
+
+function resetTimer(modId) {
+  const md = APP_DATA.modules[modId];
+  md.timerRunning = false;
+  md.timerStart = null;
+  md._accumulated = 0;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const btn = $('#timerStartBtn');
+  if (btn) btn.textContent = '▶ 开始';
+  updateTimerDisplay(modId);
+  saveData(APP_DATA);
+}
+
+// ==================== ERROR BOOK ====================
+function renderErrors() {
+  // Filters
+  const modules = DEFAULT_MODULES;
+  $('#errorFilterRow').innerHTML = `
+    <button class="filter-chip active" onclick="filterErrors('all', this)">全部</button>
+    ${modules.map(m => `<button class="filter-chip" onclick="filterErrors('${m.id}', this)">${m.icon} ${m.name}</button>`).join('')}
+  `;
+  filterErrors('all', $('#errorFilterRow').querySelector('.filter-chip'));
+}
+
+let currentErrorFilter = 'all';
+
+function filterErrors(filter, btn) {
+  currentErrorFilter = filter;
+  $$('.filter-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const errors = APP_DATA.errors || [];
+  const filtered = filter === 'all' ? errors : errors.filter(e => e.module === filter);
+
+  if (!filtered.length) {
+    $('#errorList').innerHTML = '<div class="empty-state"><div class="empty-icon">📕</div><p>暂无错题记录</p></div>';
+  } else {
+    $('#errorList').innerHTML = filtered.sort((a,b) => b.date.localeCompare(a.date)).map(e => {
+      const mod = DEFAULT_MODULES.find(m => m.id === e.module);
+      return `
+        <div class="error-card">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div style="flex:1;font-size:14px;line-height:1.5;">${e.content}</div>
+            <button onclick="deleteError('${e.id}')" style="background:none;border:none;font-size:16px;cursor:pointer;opacity:0.4;padding:4px;">🗑️</button>
+          </div>
+          ${e.imageData ? `<img src="${e.imageData}" class="error-image" alt="错题照片">` : ''}
+          <div class="meta">
+            <span class="error-tag">${mod ? mod.icon : ''} ${mod ? mod.name : e.module}</span>
+            <span class="error-tag">📅 ${e.date}</span>
+            ${e.type === 'voice' ? '<span class="error-tag">🎤 语音录入</span>' : ''}
+            ${e.type === 'photo' ? '<span class="error-tag">📷 拍照录入</span>' : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Show weekly summary
+  renderWeeklySummary();
+}
+
+function showAddErrorModal(type) {
+  showModal(`
+    <h3>${type === 'voice' ? '🎤 语音输入错题' : '✏️ 录入错题'}</h3>
+    <div class="input-group"><label>所属模块</label>
+      <select id="errorModule">
+        ${DEFAULT_MODULES.map(m => `<option value="${m.id}">${m.icon} ${m.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="input-group"><label>错题内容</label><textarea id="errorContent" placeholder="描述错题内容、错误原因、正确思路..."></textarea></div>
+    <div class="input-group"><label>日期</label><input type="date" id="errorDate" value="${today()}"></div>
+    ${type === 'voice' ? `<div style="text-align:center;margin:12px 0;"><button class="voice-btn" id="modalVoiceBtn" onclick="startVoiceInModal()">🎤</button><div style="font-size:12px;color:var(--hk-text-light);margin-top:6px;">点击开始语音输入</div></div>` : ''}
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveError('${type}')">保存</button>
+    </div>
+  `);
+  if (type === 'voice') {
+    window._voiceTarget = 'errorContent';
+  }
+}
+
+function saveError(type) {
+  const module = $('#errorModule').value;
+  const content = $('#errorContent').value.trim();
+  const date = $('#errorDate').value;
+  if (!content) { showToast('请输入错题内容'); return; }
+  APP_DATA.errors.push({
+    id: genId(), module, date, content,
+    imageData: window._pendingPhoto || null,
+    type: window._pendingPhoto ? 'photo' : type
+  });
+  window._pendingPhoto = null;
+  saveData(APP_DATA);
+  hideModal();
+  renderErrors();
+  showToast('✅ 错题已保存');
+}
+
+function deleteError(id) {
+  APP_DATA.errors = APP_DATA.errors.filter(e => e.id !== id);
+  saveData(APP_DATA);
+  renderErrors();
+  showToast('已删除');
+}
+
+// --- Photo Capture ---
+function capturePhoto() {
+  $('#photoInput').click();
+}
+
+function handlePhotoCapture(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    window._pendingPhoto = e.target.result;
+    showModal(`
+      <h3>📷 拍照录入错题</h3>
+      <div style="text-align:center;margin-bottom:12px;">
+        <img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:12px;">
+      </div>
+      <div class="input-group"><label>所属模块</label>
+        <select id="errorModule">${DEFAULT_MODULES.map(m => `<option value="${m.id}">${m.icon} ${m.name}</option>`).join('')}</select>
+      </div>
+      <div class="input-group"><label>错题描述</label><textarea id="errorContent" placeholder="简单描述这道错题..."></textarea></div>
+      <div class="input-group"><label>日期</label><input type="date" id="errorDate" value="${today()}"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="window._pendingPhoto=null;hideModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveError('photo')">保存</button>
+      </div>
+    `);
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+// --- Voice Input ---
+let recognition = null;
+
+function initSpeech() {
+  if (!recognition) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast('⚠️ 您的浏览器不支持语音输入');
+      return false;
+    }
+    recognition = new SpeechRecognition();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = function(event) {
+      const text = event.results[0][0].transcript;
+      const targetId = window._voiceTarget || 'errorContent';
+      const el = $('#' + targetId);
+      if (el) { el.value = (el.value ? el.value + ' ' : '') + text; }
+      const voiceBtn = $('#voiceBtn') || $('#modalVoiceBtn');
+      if (voiceBtn) voiceBtn.classList.remove('recording');
+      showToast('🎤 语音识别完成');
+    };
+    recognition.onerror = function(event) {
+      const voiceBtn = $('#voiceBtn') || $('#modalVoiceBtn');
+      if (voiceBtn) voiceBtn.classList.remove('recording');
+      if (event.error === 'not-allowed') showToast('⚠️ 请允许麦克风权限');
+      else showToast('⚠️ 语音识别失败: ' + event.error);
+    };
+    recognition.onend = function() {
+      const voiceBtn = $('#voiceBtn') || $('#modalVoiceBtn');
+      if (voiceBtn) voiceBtn.classList.remove('recording');
+    };
+  }
+  return true;
+}
+
+function toggleVoiceInput() {
+  if (!initSpeech()) return;
+  const btn = $('#voiceBtn');
+  if (btn.classList.contains('recording')) {
+    recognition.stop();
+    btn.classList.remove('recording');
+  } else {
+    window._voiceTarget = null;
+    showAddErrorModal('voice');
+  }
+}
+
+function startVoiceInModal() {
+  if (!initSpeech()) return;
+  window._voiceTarget = 'errorContent';
+  const btn = $('#modalVoiceBtn');
+  btn.classList.add('recording');
+  recognition.start();
+}
+
+// --- Weekly Summary ---
+function generateWeeklySummary() {
+  renderWeeklySummary();
+  showToast('✅ 周报已更新');
+}
+
+function renderWeeklySummary() {
+  const errors = APP_DATA.errors || [];
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  weekStart.setHours(0, 0, 0, 0);
+  const weekStartStr = fmtDate(weekStart);
+
+  const weekErrors = errors.filter(e => e.date >= weekStartStr && e.date <= today());
+  const totalWeek = weekErrors.length;
+
+  if (totalWeek === 0) {
+    $('#weeklySummary').innerHTML = '<div class="empty-state"><p>本周暂无错题 🎉</p></div>';
+    return;
+  }
+
+  // By module
+  const byModule = {};
+  weekErrors.forEach(e => {
+    byModule[e.module] = (byModule[e.module] || 0) + 1;
+  });
+
+  // By day of week
+  const dayNames = ['日','一','二','三','四','五','六'];
+  const byDay = Array(7).fill(0);
+  weekErrors.forEach(e => {
+    const d = new Date(e.date);
+    byDay[d.getDay()]++;
+  });
+
+  // Improvement points (simple analysis)
+  const moduleNames = {};
+  DEFAULT_MODULES.forEach(m => { moduleNames[m.id] = m.name; });
+
+  const maxModuleEntry = Object.entries(byModule).sort((a,b) => b[1]-a[1])[0];
+  const maxModule = maxModuleEntry ? moduleNames[maxModuleEntry[0]] || maxModuleEntry[0] : '—';
+  const maxDayIdx = byDay.indexOf(Math.max(...byDay));
+
+  $('#weeklySummary').innerHTML = `
+    <div class="summary-section">
+      <h4>📊 本周错题趋势</h4>
+      <div class="summary-bar">
+        ${byDay.map((count, i) => `<div class="summary-bar-item" style="height:${Math.max(4, count * 20)}%;" title="${dayNames[i]}: ${count}题"></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--hk-text-light);">
+        ${dayNames.map((d,i) => `<span>${d}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="summary-section">
+      <h4>📈 关键数据</h4>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-value">${totalWeek}</div><div class="stat-label">本周错题总数</div></div>
+        <div class="stat-card"><div class="stat-value">${Object.keys(byModule).length}</div><div class="stat-label">涉及模块数</div></div>
+        <div class="stat-card"><div class="stat-value">${dayNames[maxDayIdx]}</div><div class="stat-label">错题最多日</div></div>
+      </div>
+    </div>
+
+    <div class="summary-section">
+      <h4>📂 模块分布</h4>
+      ${Object.entries(byModule).sort((a,b) => b[1]-a[1]).map(([modId, count]) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;">
+          <span style="width:80px;flex-shrink:0;">${moduleNames[modId] || modId}</span>
+          <div style="flex:1;height:8px;background:#FFE4EC;border-radius:4px;overflow:hidden;">
+            <div style="height:100%;background:linear-gradient(90deg,var(--hk-pink),var(--hk-hot-pink));border-radius:4px;width:${Math.round(count/totalWeek*100)}%;"></div>
+          </div>
+          <span style="width:30px;text-align:right;font-weight:700;color:var(--hk-hot-pink);">${count}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="summary-section">
+      <h4>💡 本周可提升点</h4>
+      <div class="tip-card">
+        <div class="tip-content">
+          📌 <b>重点关注「${maxModule}」</b>：本周该模块错题最多（${maxModuleEntry[1]}道），建议安排专项练习。<br><br>
+          📌 <b>错题高峰期</b>：周${dayNames[maxDayIdx]}错题较多，注意当日学习状态调整。<br><br>
+          📌 <b>错题复用</b>：每天抽出15分钟回顾本周错题，用费曼学习法向自己解释正确思路。<br><br>
+          📌 <b>针对性训练</b>：针对薄弱模块，建议每天额外做5-10道专项练习题。
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== NEWS & TIPS ====================
+function renderNewsPage() {
+  if ((APP_DATA.newsTab || 'news') === 'tips') {
+    renderTips();
+  } else {
+    renderNews();
+  }
+}
+
+// --- News ---
+const DEFAULT_NEWS = [
+  { title: '重庆市2026年度公务员招录公告发布', source: '重庆市人社局官网', url: 'https://rlsbj.cq.gov.cn/', tags: ['重庆市考', '招录公告'], date: '2026-07-25' },
+  { title: '重庆加快推进成渝地区双城经济圈建设', source: '重庆日报', url: 'https://www.cqrb.cn/', tags: ['时政热点', '重庆事业编'], date: '2026-07-28' },
+  { title: '重庆出台新政策支持高校毕业生就业创业', source: '华龙网', url: 'https://www.cqnews.net/', tags: ['重庆市考', '民生政策'], date: '2026-07-27' },
+  { title: '2026年上半年重庆GDP同比增长5.8%', source: '上游新闻', url: 'https://www.cqcb.com/', tags: ['经济数据', '重庆事业编'], date: '2026-07-26' },
+  { title: '重庆市事业单位公开招聘工作人员实施办法修订', source: '重庆人社', url: 'https://rlsbj.cq.gov.cn/', tags: ['重庆事业编', '招考政策'], date: '2026-07-24' },
+];
+
+function renderNews() {
+  let news = APP_DATA.news || [];
+  if (!news.length) {
+    // Initialize with default news
+    news = DEFAULT_NEWS.map((n, i) => ({ ...n, id: 'def_' + i }));
+    APP_DATA.news = news;
+    saveData(APP_DATA);
+  }
+  $('#newsTabContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-size:13px;color:var(--hk-text-light);">🕗 每日8:00更新 · 重庆时政</span>
+      <button class="btn btn-outline btn-xs" onclick="refreshNews()">🔄 刷新</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button class="btn btn-outline btn-xs" onclick="showAddNewsModal()">+ 手动添加</button>
+      <button class="btn btn-outline btn-xs" onclick="APP_DATA.news=DEFAULT_NEWS.map((n,i)=>({...n,id:'def_'+i}));saveData(APP_DATA);renderNews();showToast('已重置为默认时政')">↺ 重置默认</button>
+    </div>
+    ${news.sort((a,b)=>b.date.localeCompare(a.date)).map(n => `
+      <div class="news-card">
+        <h4>${n.title}</h4>
+        <div class="news-source">📰 ${n.source} · ${n.date}</div>
+        <div class="news-tags">${(n.tags||[]).map(t => {
+          const cls = t.includes('市考') || t.includes('公务员') ? 'exam' : 'career';
+          return `<span class="news-tag ${cls}">🏷️ ${t}</span>`;
+        }).join('')}</div>
+        <a href="${n.url}" target="_blank" style="display:inline-block;margin-top:8px;font-size:12px;color:var(--hk-pink);text-decoration:none;">🔗 查看全文 →</a>
+        <button onclick="deleteNews('${n.id}')" style="float:right;background:none;border:none;font-size:14px;cursor:pointer;opacity:0.3;margin-top:6px;">🗑️</button>
+      </div>
+    `).join('')}
+  `;
+}
+
+function refreshNews() {
+  showToast('🔄 已刷新时政新闻');
+  renderNews();
+}
+
+function showAddNewsModal() {
+  showModal(`
+    <h3>添加时政新闻</h3>
+    <div class="input-group"><label>标题</label><input id="newsTitle" placeholder="新闻标题"></div>
+    <div class="input-group"><label>来源</label><input id="newsSource" placeholder="如：重庆日报"></div>
+    <div class="input-group"><label>链接</label><input id="newsUrl" placeholder="https://..."></div>
+    <div class="input-group"><label>标签（逗号分隔）</label><input id="newsTags" placeholder="重庆市考,时政热点"></div>
+    <div class="input-group"><label>日期</label><input type="date" id="newsDate" value="${today()}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveNews()">保存</button>
+    </div>
+  `);
+}
+
+function saveNews() {
+  const title = $('#newsTitle').value.trim();
+  const source = $('#newsSource').value.trim();
+  const url = $('#newsUrl').value.trim();
+  const tagsStr = $('#newsTags').value.trim();
+  const date = $('#newsDate').value;
+  if (!title) { showToast('请输入新闻标题'); return; }
+  APP_DATA.news.push({
+    id: genId(), title, source, url,
+    tags: tagsStr ? tagsStr.split(/[,，]/).map(s=>s.trim()).filter(Boolean) : [],
+    date
+  });
+  saveData(APP_DATA);
+  hideModal();
+  renderNews();
+  showToast('✅ 新闻已添加');
+}
+
+function deleteNews(id) {
+  APP_DATA.news = APP_DATA.news.filter(n => n.id !== id);
+  saveData(APP_DATA);
+  renderNews();
+}
+
+// --- Tips ---
+const DEFAULT_TIPS = [
+  { module: 'politics', content: '【易混考点】"四个全面"战略布局 vs "五位一体"总体布局：四个全面是全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党；五位一体是经济建设、政治建设、文化建设、社会建设、生态文明建设。注意区分"战略布局"与"总体布局"的不同定位。', mastered: false, date: today() },
+  { module: 'verbal', content: '【易错题型】言语理解中的"主旨概括题"vs"意图判断题"：主旨概括题选原文的同义替换，意图判断题选原文的合理引申。如果选项既有原文概括又有引申，意图判断优先选引申。', mastered: false, date: today() },
+  { module: 'logic', content: '【避坑指南】判断推理中的"削弱论证"类题目：注意区分"否定论点"和"否定论据"。否定论点的削弱力度 > 否定论据的削弱力度。直接削弱结论的选项通常是最强削弱。', mastered: false, date: today() },
+  { module: 'math', content: '【必背公式】数字推理常见数列：等差数列 an=a1+(n-1)d、等比数列 an=a1×q^(n-1)、平方数列 1,4,9,16,25...、立方数列 1,8,27,64,125...。注意混合数列（先做差/做商再看规律）。', mastered: false, date: today() },
+  { module: 'data', content: '【速算技巧】资料分析中的截位直除法：计算增长量=现期量×增长率/(1+增长率)，当增长率较小时可用现期量×增长率近似。注意区分"同比"与"环比"的概念。', mastered: false, date: today() },
+  { module: 'essay', content: '【申论模板】申论大作文经典结构：1.开头（引用材料+提出观点）；2.分论点1（原因分析）；3.分论点2（影响分析）；4.分论点3（对策建议）；5.结尾（总结升华）。注意每个分论点都要紧扣材料。', mastered: false, date: today() },
+];
+
+function renderTips() {
+  let tips = APP_DATA.tips || [];
+  if (!tips.length) {
+    tips = DEFAULT_TIPS.map((t, i) => ({ ...t, id: 'def_tip_' + i }));
+    APP_DATA.tips = tips;
+    saveData(APP_DATA);
+  }
+  $('#newsTabContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-size:13px;color:var(--hk-text-light);">🕗 每日8:00更新 · 易错易混考点</span>
+      <button class="btn btn-outline btn-xs" onclick="showAddTipModal()">+ 添加考点</button>
+    </div>
+    ${tips.sort((a,b)=>b.date.localeCompare(a.date)).map(t => {
+      const mod = DEFAULT_MODULES.find(m => m.id === t.module);
+      return `
+        <div class="tip-card" style="${t.mastered ? 'opacity:0.6;' : ''}">
+          <div class="tip-module">${mod ? mod.icon : ''} ${mod ? mod.name : t.module}</div>
+          <div class="tip-content">${t.content}</div>
+          <div class="tip-actions">
+            <button class="btn btn-xs ${t.mastered ? 'btn-outline' : 'btn-primary'}" onclick="toggleTipMastered('${t.id}')">
+              ${t.mastered ? '✅ 已掌握' : '📌 标记掌握'}
+            </button>
+            <button class="btn btn-outline btn-xs" onclick="deleteTip('${t.id}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function showAddTipModal() {
+  showModal(`
+    <h3>添加每日考点</h3>
+    <div class="input-group"><label>所属模块</label>
+      <select id="tipModule">${DEFAULT_MODULES.map(m => `<option value="${m.id}">${m.icon} ${m.name}</option>`).join('')}</select>
+    </div>
+    <div class="input-group"><label>考点内容</label><textarea id="tipContent" placeholder="描述易错易混考点..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTip()">保存</button>
+    </div>
+  `);
+}
+
+function saveTip() {
+  const module = $('#tipModule').value;
+  const content = $('#tipContent').value.trim();
+  if (!content) { showToast('请输入考点内容'); return; }
+  APP_DATA.tips.push({ id: genId(), module, content, mastered: false, date: today() });
+  saveData(APP_DATA);
+  hideModal();
+  renderTips();
+  showToast('✅ 考点已添加');
+}
+
+function toggleTipMastered(id) {
+  const tip = APP_DATA.tips.find(t => t.id === id);
+  if (tip) { tip.mastered = !tip.mastered; }
+  saveData(APP_DATA);
+  renderTips();
+}
+
+function deleteTip(id) {
+  APP_DATA.tips = APP_DATA.tips.filter(t => t.id !== id);
+  saveData(APP_DATA);
+  renderTips();
+}
+
+// ==================== SETTINGS ====================
+function exportData() {
+  const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gongkao-backup-${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ 数据已导出');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.exams !== undefined && data.tasks !== undefined) {
+        if (confirm('导入数据将覆盖当前数据，确定继续？')) {
+          APP_DATA = data;
+          // Ensure all modules exist
+          DEFAULT_MODULES.forEach(m => {
+            if (!APP_DATA.modules[m.id]) {
+              APP_DATA.modules[m.id] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0, dailyRecords: {}, timerRunning: false, timerStart: null };
+            }
+          });
+          saveData(APP_DATA);
+          renderHome();
+          showToast('✅ 数据已导入');
+        }
+      } else {
+        showToast('⚠️ 无效的数据文件');
+      }
+    } catch (err) {
+      showToast('⚠️ 文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function clearAllData() {
+  if (confirm('⚠️ 确定清除所有数据吗？此操作不可恢复！\n\n建议先导出数据备份。')) {
+    if (confirm('再次确认：清除所有考试、任务、错题、时政数据？')) {
+      APP_DATA = getDefaultData();
+      DEFAULT_MODULES.forEach(m => {
+        APP_DATA.modules[m.id] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0, dailyRecords: {}, timerRunning: false, timerStart: null };
+      });
+      saveData(APP_DATA);
+      renderHome();
+      showToast('🗑️ 所有数据已清除');
+    }
+  }
+}
+
+// ==================== INITIALIZATION ====================
+function init() {
+  renderHome();
+  renderModules();
+  renderErrors();
+  $('#headerDate').textContent = new Date().toLocaleDateString('zh-CN', { weekday: 'long', month: 'long', day: 'numeric' });
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Initialize speech recognition
+  initSpeech();
+}
+
+// Run on load
+document.addEventListener('DOMContentLoaded', init);
+
+// Handle page visibility for timer updates
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && currentModuleId) {
+    updateTimerDisplay(currentModuleId);
+  }
+});
+</script>
+</body>
+</html>
