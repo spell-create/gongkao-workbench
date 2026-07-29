@@ -1109,8 +1109,9 @@ function switchModule(id, btn) {
       <div class="timer-controls">
         <button class="btn btn-primary btn-sm" id="timerStartBtn" onclick="toggleTimer('${id}')">▶ 开始</button>
         <button class="btn btn-outline btn-sm" onclick="resetTimer('${id}')">↺ 重置</button>
+        <button class="btn btn-sm" style="background:#ff4757;color:white;" onclick="finishTimer('${id}')">✅ 结束</button>
       </div>
-      <div style="font-size:11px;color:var(--hk-text-light);margin-top:8px;">切换板块时自动保存当前计时</div>
+      <div style="font-size:11px;color:var(--hk-text-light);margin-top:8px;">切换板块自动保存 | 点「结束」完成本次学习</div>
     </div>
 
     <!-- Daily Input -->
@@ -1304,6 +1305,25 @@ function resetTimer(modId) {
   if (btn) btn.textContent = '▶ 开始';
   updateTimerDisplay(modId);
   saveData(APP_DATA);
+}
+
+function finishTimer(modId) {
+  const md = APP_DATA.modules[modId];
+  // If running, stop first
+  if (md.timerRunning) {
+    stopTimer(modId);
+  }
+  // Save already done in stopTimer, now reset display
+  const todayStr = today();
+  const mins = md.dailyRecords[todayStr] ? md.dailyRecords[todayStr].timeSpentMinutes : 0;
+  md._accumulated = 0;
+  updateTimerDisplay(modId);
+  const btn = $('#timerStartBtn');
+  if (btn) btn.textContent = '▶ 开始';
+  saveData(APP_DATA);
+  showToast(`✅ 学习完成！今日累计 ${mins} 分钟`);
+  // Refresh module to update time display
+  switchModule(modId, document.querySelector('.module-tab.active'));
 }
 
 // ==================== ERROR BOOK ====================
