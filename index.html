@@ -732,15 +732,20 @@ body::after {
 // ==================== DATA LAYER ====================
 const STORAGE_KEY = 'gongkao_workbench_data';
 
-// Default exam modules for Chongqing exam
+// Strictly follow Chongqing exam module structure
 const DEFAULT_MODULES = [
-  { id: 'politics', name: '政治理论+时政热点+常识', icon: '📰', color: '#FF69B4' },
-  { id: 'verbal', name: '言语理解', icon: '💬', color: '#FF1493' },
-  { id: 'logic', name: '判断推理', icon: '🧩', color: '#FF6B8A' },
-  { id: 'math', name: '数字推理', icon: '🔢', color: '#FF85A2' },
-  { id: 'science', name: '科学推理', icon: '🔬', color: '#FFB6C1' },
-  { id: 'data', name: '资料分析', icon: '📊', color: '#DB7093' },
-  { id: 'essay', name: '申论一二', icon: '✍️', color: '#C71585' }
+  { id: 'politics_theory', name: '政治理论', icon: '📜', color: '#FF69B4' },
+  { id: 'common_sense', name: '常识判断', icon: '💡', color: '#FF1493' },
+  { id: 'verbal', name: '言语理解', icon: '💬', color: '#FF6B8A' },
+  { id: 'quantity', name: '数量关系', icon: '🔢', color: '#FF85A2' },
+  { id: 'figure_reasoning', name: '图形推理', icon: '🔷', color: '#DB7093' },
+  { id: 'definition', name: '定义判断', icon: '📋', color: '#C71585' },
+  { id: 'analogy', name: '类比推理', icon: '🔄', color: '#E75480' },
+  { id: 'logic_judge', name: '逻辑判断', icon: '🧩', color: '#FF4081' },
+  { id: 'data_analysis', name: '资料分析', icon: '📊', color: '#FF6E90' },
+  { id: 'essay1', name: '申论1', icon: '✍️', color: '#FF8FAA' },
+  { id: 'essay2', name: '申论2', icon: '📝', color: '#FFA0B8' },
+  { id: 'essay3', name: '申论3', icon: '📄', color: '#FFB6C1' }
 ];
 
 function getDefaultData() {
@@ -1592,12 +1597,18 @@ function deleteNews(id) {
 
 // --- Tips ---
 const DEFAULT_TIPS = [
-  { module: 'politics', content: '【易混考点】"四个全面"战略布局 vs "五位一体"总体布局：四个全面是全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党；五位一体是经济建设、政治建设、文化建设、社会建设、生态文明建设。注意区分"战略布局"与"总体布局"的不同定位。', mastered: false, date: today() },
+  { module: 'politics_theory', content: '【易混考点】"四个全面"战略布局 vs "五位一体"总体布局："四个全面"是全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党；"五位一体"是经济建设、政治建设、文化建设、社会建设、生态文明建设。注意区分"战略布局"与"总体布局"的不同定位。', mastered: false, date: today() },
+  { module: 'common_sense', content: '【高频考点】常识判断常考的法律常识：宪法的修改需由全国人大常委会或1/5以上的全国人大代表提议，并由全国人大全体代表的2/3以上通过。普通法律只需过半数。注意区分修宪与普通立法的程序差异。', mastered: false, date: today() },
   { module: 'verbal', content: '【易错题型】言语理解中的"主旨概括题"vs"意图判断题"：主旨概括题选原文的同义替换，意图判断题选原文的合理引申。如果选项既有原文概括又有引申，意图判断优先选引申。', mastered: false, date: today() },
-  { module: 'logic', content: '【避坑指南】判断推理中的"削弱论证"类题目：注意区分"否定论点"和"否定论据"。否定论点的削弱力度 > 否定论据的削弱力度。直接削弱结论的选项通常是最强削弱。', mastered: false, date: today() },
-  { module: 'math', content: '【必背公式】数字推理常见数列：等差数列 an=a1+(n-1)d、等比数列 an=a1×q^(n-1)、平方数列 1,4,9,16,25...、立方数列 1,8,27,64,125...。注意混合数列（先做差/做商再看规律）。', mastered: false, date: today() },
-  { module: 'data', content: '【速算技巧】资料分析中的截位直除法：计算增长量=现期量×增长率/(1+增长率)，当增长率较小时可用现期量×增长率近似。注意区分"同比"与"环比"的概念。', mastered: false, date: today() },
-  { module: 'essay', content: '【申论模板】申论大作文经典结构：1.开头（引用材料+提出观点）；2.分论点1（原因分析）；3.分论点2（影响分析）；4.分论点3（对策建议）；5.结尾（总结升华）。注意每个分论点都要紧扣材料。', mastered: false, date: today() },
+  { module: 'quantity', content: '【必背公式】数量关系——工程问题：工作效率×工作时间=工作总量。多人合作时，总效率=各人效率之和。赋值法：设工作总量为时间的公倍数，简化计算。', mastered: false, date: today() },
+  { module: 'figure_reasoning', content: '【解题思路】图形推理常见规律：位置类（平移/旋转/翻转）、样式类（遍历/加减同异/黑白运算）、属性类（对称/曲直/开闭）、数量类（点/线/面/角/素）。先看宏观属性，再看微观数量。', mastered: false, date: today() },
+  { module: 'definition', content: '【避坑指南】定义判断的关键是"关键词匹配"：找出定义中的主体、客体、条件、结果四个要素，逐项与选项比对。注意排除"属于"与"不属于"的审题陷阱。', mastered: false, date: today() },
+  { module: 'analogy', content: '【常考关系】类比推理九大关系：全同、并列、包容、交叉、对应、属性、条件、因果、语法。做题口诀：先横看关系，再纵看词性，二级辨析找差异。', mastered: false, date: today() },
+  { module: 'logic_judge', content: '【避坑指南】逻辑判断中的"削弱论证"类题目：注意区分"否定论点"和"否定论据"。否定论点的削弱力度 > 否定论据的削弱力度。直接削弱结论的选项通常是最强削弱。', mastered: false, date: today() },
+  { module: 'data_analysis', content: '【速算技巧】资料分析——截位直除法：计算增长量=现期量×增长率/(1+增长率)，当增长率较小时可用现期量×增长率近似。注意区分"同比"（与去年同期比）与"环比"（与上一个月/季度比）。', mastered: false, date: today() },
+  { module: 'essay1', content: '【申论1模板】申论1（通用卷）大作文经典结构：开头引用材料+提出总论点 → 分论点1（问题分析）→ 分论点2（原因剖析）→ 分论点3（对策建议）→ 结尾总结升华。注意紧扣材料，避免空谈。', mastered: false, date: today() },
+  { module: 'essay2', content: '【申论2技巧】申论2（乡镇卷）侧重基层实务：常见题型包括乡村振兴、基层治理、民生服务。答题要紧扣"基层视角"，多用具体案例支撑观点，避免假大空表述。', mastered: false, date: today() },
+  { module: 'essay3', content: '【申论3关键】申论3（行政执法卷）核心考点：依法行政、执法为民、法治政府建设。注意积累行政执法类专业术语（如"三项制度""柔性执法""精准普法"），答题要体现法治思维。', mastered: false, date: today() },
 ];
 
 function renderTips() {
