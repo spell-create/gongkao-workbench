@@ -1057,6 +1057,10 @@ function renderModules() {
 let currentModuleId = DEFAULT_MODULES[0].id;
 
 function switchModule(id, btn) {
+  // Stop timer of previous module before switching
+  if (currentModuleId && currentModuleId !== id) {
+    stopTimer(currentModuleId);
+  }
   currentModuleId = id;
   $$('.module-tab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -1071,6 +1075,7 @@ function switchModule(id, btn) {
 
   // Calculate weekly stats
   const weekStats = getWeekStats(id);
+  const weekTimeStats = getWeekTimeStats();
 
   $('#moduleContent').innerHTML = `
     <div class="card">
@@ -1105,6 +1110,7 @@ function switchModule(id, btn) {
         <button class="btn btn-primary btn-sm" id="timerStartBtn" onclick="toggleTimer('${id}')">▶ 开始</button>
         <button class="btn btn-outline btn-sm" onclick="resetTimer('${id}')">↺ 重置</button>
       </div>
+      <div style="font-size:11px;color:var(--hk-text-light);margin-top:8px;">切换板块时自动保存当前计时</div>
     </div>
 
     <!-- Daily Input -->
@@ -1117,7 +1123,7 @@ function switchModule(id, btn) {
       <div class="input-group"><label>今日学习要点</label><textarea id="modPoints" onchange="updateModuleRecord('${id}')">${rec.studyPoints || ''}</textarea></div>
     </div>
 
-    <!-- Weekly Mini Chart -->
+    <!-- Weekly Question Trend -->
     <div class="card">
       <div class="card-header"><span class="card-title">📈 本周做题趋势</span></div>
       <div class="summary-bar" style="margin-bottom:8px;">
@@ -1130,10 +1136,70 @@ function switchModule(id, btn) {
         本周共做题 <b>${weekStats.reduce((a,b)=>a+b.count,0)}</b> 道
       </div>
     </div>
+
+    <!-- Weekly Time Distribution Across All Modules -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">⏱️ 本周各模块学习时长</span></div>
+      ${weekTimeStats.map(s => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
+          <span style="width:70px;flex-shrink:0;${s.id === id ? 'font-weight:700;' : ''}">${s.icon} ${s.shortName}</span>
+          <div style="flex:1;height:10px;background:#FFE4EC;border-radius:5px;overflow:hidden;">
+            <div style="height:100%;background:linear-gradient(90deg,var(--hk-pink),var(--hk-hot-pink));border-radius:5px;width:${Math.max(2, s.pct)}%;"></div>
+          </div>
+          <span style="width:40px;text-align:right;font-weight:600;color:var(--hk-hot-pink);">${s.mins}m</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:8px;font-size:13px;color:var(--hk-text);text-align:center;">
+        本周总学习时长 <b>${Math.floor(weekTimeStats.reduce((a,b)=>a+b.mins,0) / 60)}h ${weekTimeStats.reduce((a,b)=>a+b.mins,0) % 60}m</b>
+      </div>
+    </div>
   `;
 
   // Update timer display
   updateTimerDisplay(id);
+}
+
+function getWeekTimeStats() {
+  const stats = [];
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  weekStart.setHours(0, 0, 0, 0);
+  const weekStartStr = fmtDate(weekStart);
+
+  let maxMins = 1;
+  DEFAULT_MODULES.forEach(m => {
+    let mins = 0;
+    const md = APP_DATA.modules[m.id];
+    if (md && md.dailyRecords) {
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + i);
+        const ds = fmtDate(d);
+        const rec = md.dailyRecords[ds];
+        if (rec && rec.timeSpentMinutes) mins += rec.timeSpentMinutes;
+      }
+    }
+    maxMins = Math.max(maxMins, mins);
+  });
+
+  DEFAULT_MODULES.forEach(m => {
+    let mins = 0;
+    const md = APP_DATA.modules[m.id];
+    if (md && md.dailyRecords) {
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + i);
+        const ds = fmtDate(d);
+        const rec = md.dailyRecords[ds];
+        if (rec && rec.timeSpentMinutes) mins += rec.timeSpentMinutes;
+      }
+    }
+    const shortNames = { 'politics_theory':'政治理论','common_sense':'常识判断','verbal':'言语理解','quantity':'数量关系','figure_reasoning':'图形推理','definition':'定义判断','analogy':'类比推理','logic_judge':'逻辑判断','data_analysis':'资料分析','essay1':'申论1','essay2':'申论2','essay3':'申论3' };
+    stats.push({ id: m.id, icon: m.icon, shortName: shortNames[m.id] || m.name, mins, pct: Math.round(mins / maxMins * 100) });
+  });
+
+  return stats;
 }
 
 function getWeekStats(moduleId) {
@@ -1173,6 +1239,24 @@ let timerInterval = null;
 let timerModuleId = null;
 let timerSeconds = 0;
 
+function stopTimer(modId) {
+  const md = APP_DATA.modules[modId];
+  if (!md || !md.timerRunning) return;
+  const elapsed = Math.floor((Date.now() - md.timerStart) / 1000);
+  md._accumulated = (md._accumulated || 0) + elapsed;
+  md.timerRunning = false;
+  md.timerStart = null;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  // Save to daily record
+  const todayStr = today();
+  if (!md.dailyRecords) md.dailyRecords = {};
+  if (!md.dailyRecords[todayStr]) md.dailyRecords[todayStr] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0 };
+  md.dailyRecords[todayStr].timeSpentMinutes = Math.round((md._accumulated || 0) / 60);
+  saveData(APP_DATA);
+  renderOverview();
+}
+
 function updateTimerDisplay(modId) {
   const md = APP_DATA.modules[modId];
   const sec = md.timerRunning && md.timerStart ? Math.floor((Date.now() - md.timerStart) / 1000) + (md._accumulated || 0) : (md._accumulated || 0);
@@ -1188,22 +1272,9 @@ function updateTimerDisplay(modId) {
 function toggleTimer(modId) {
   const md = APP_DATA.modules[modId];
   if (md.timerRunning) {
-    // Stop
-    const elapsed = Math.floor((Date.now() - md.timerStart) / 1000);
-    md._accumulated = (md._accumulated || 0) + elapsed;
-    md.timerRunning = false;
-    md.timerStart = null;
-    clearInterval(timerInterval);
-    timerInterval = null;
+    stopTimer(modId);
     const btn = $('#timerStartBtn');
     if (btn) btn.textContent = '▶ 开始';
-    // Save to daily record
-    const todayStr = today();
-    if (!md.dailyRecords) md.dailyRecords = {};
-    if (!md.dailyRecords[todayStr]) md.dailyRecords[todayStr] = { questionsDone: 0, correctCount: 0, studyPoints: '', timeSpentMinutes: 0 };
-    md.dailyRecords[todayStr].timeSpentMinutes = Math.round((md._accumulated || 0) / 60);
-    saveData(APP_DATA);
-    renderOverview();
   } else {
     // Start
     md.timerRunning = true;
