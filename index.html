@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#FF69B4">
 <title>🎀 重庆省考学习工作台</title>
 <link rel="manifest" href="./manifest.json">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 /* ====== Hello Kitty CSS Variables ====== */
 :root {
@@ -668,6 +669,11 @@ body::after {
     <button class="btn btn-primary btn-sm" onclick="showAddErrorModal('manual')">✏️ 手动输入</button>
     <button class="btn btn-outline btn-sm" onclick="capturePhoto()">📷 拍照</button>
     <button class="btn btn-outline btn-sm" id="voiceBtn" onclick="toggleVoiceInput()">🎤 语音</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="btn btn-outline btn-sm" onclick="document.getElementById('pdfInput').click()" style="flex:1;">📄 上传PDF分析</button>
+    <input type="file" id="pdfInput" accept=".pdf" style="display:none" onchange="handlePDFUpload(event)">
+    <span style="font-size:10px;color:var(--hk-text-light);align-self:center;">支持的笔记/讲义/错题PDF</span>
   </div>
   <div class="filter-row" id="errorFilterRow"></div>
   <div id="errorList"></div>
@@ -1330,13 +1336,13 @@ function capturePhoto() {
 function handlePhotoCapture(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    window._pendingPhoto = e.target.result;
+  // Compress image before storing to save localStorage space
+  compressImage(file, 600, 0.6, function(compressedDataUrl) {
+    window._pendingPhoto = compressedDataUrl;
     showModal(`
       <h3>📷 拍照录入错题</h3>
       <div style="text-align:center;margin-bottom:12px;">
-        <img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:12px;">
+        <img src="${compressedDataUrl}" style="max-width:100%;max-height:200px;border-radius:12px;">
       </div>
       <div class="input-group"><label>所属模块</label>
         <select id="errorModule">${DEFAULT_MODULES.map(m => `<option value="${m.id}">${m.icon} ${m.name}</option>`).join('')}</select>
@@ -1348,9 +1354,30 @@ function handlePhotoCapture(event) {
         <button class="btn btn-primary" onclick="saveError('photo')">保存</button>
       </div>
     `);
+  });
+  event.target.value = '';
+}
+
+// Compress image: resize + reduce quality to save localStorage space
+function compressImage(file, maxDim, quality, callback) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
-  event.target.value = '';
 }
 
 // --- Voice Input ---
@@ -1734,6 +1761,209 @@ function clearAllData() {
       showToast('🗑️ 所有数据已清除');
     }
   }
+}
+
+// ==================== PDF ANALYSIS ====================
+
+// Storage usage helper
+function getStorageUsage() {
+  let total = 0;
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) {
+      total += localStorage[key].length * 2; // UTF-16
+    }
+  }
+  return total;
+}
+
+function showStorageInfo() {
+  const used = getStorageUsage();
+  const usedMB = (used / 1024 / 1024).toFixed(1);
+  const limitMB = 5;
+  const pct = Math.round(used / (limitMB * 1024 * 1024) * 100);
+  return `已用 ${usedMB}MB / ${limitMB}MB (${pct}%) ${pct > 80 ? '⚠️ 接近上限' : '✅'}`;
+}
+
+// Update saveData to show storage info
+const _originalSaveData = saveData;
+saveData = function(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    APP_DATA = data;
+  } catch (e) {
+    const usage = getStorageUsage();
+    const usedMB = (usage / 1024 / 1024).toFixed(1);
+    showToast(`⚠️ 存储空间不足！已用${usedMB}MB，请删除旧错题或导出数据备份`);
+  }
+};
+
+function handlePDFUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  showToast('📄 正在解析PDF...');
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const typedarray = new Uint8Array(e.target.result);
+
+    // Set worker path
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const loadingTask = pdfjsLib.getDocument({ data: typedarray });
+    loadingTask.promise.then(function(pdf) {
+      let fullText = '';
+      const promises = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        promises.push(
+          pdf.getPage(i).then(function(page) {
+            return page.getTextContent().then(function(textContent) {
+              textContent.items.forEach(function(item) {
+                fullText += item.str + ' ';
+              });
+              fullText += '\n';
+            });
+          })
+        );
+      }
+      Promise.all(promises).then(function() {
+        const analysis = analyzePDFContent(fullText, file.name);
+        showPDFAnalysisModal(analysis, file.name);
+      });
+    }).catch(function(err) {
+      console.error('PDF parse error:', err);
+      // Fallback: basic analysis from filename
+      const analysis = analyzePDFContent('', file.name);
+      showPDFAnalysisModal(analysis, file.name);
+    });
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = '';
+}
+
+function analyzePDFContent(text, filename) {
+  const modules = DEFAULT_MODULES;
+  const analysis = {
+    filename: filename,
+    totalLines: 0,
+    moduleHits: {},
+    keywords: [],
+    weakModules: [],
+    strongModules: [],
+    suggestions: []
+  };
+
+  // Count lines
+  if (text) {
+    analysis.totalLines = text.split('\n').filter(l => l.trim()).length;
+  }
+
+  // Check module mentions
+  modules.forEach(m => {
+    const count = text ? (text.match(new RegExp(m.name, 'g')) || []).length : 0;
+    analysis.moduleHits[m.id] = { name: m.name, icon: m.icon, count: count };
+  });
+
+  // Keyword analysis
+  const errorKeywords = ['错误', '不会', '不懂', '易错', '注意', '重点', '难点', '混淆', '错题', '❌', '✗', '×'];
+  const foundKeywords = [];
+  errorKeywords.forEach(kw => {
+    if (text && text.includes(kw)) {
+      const count = (text.match(new RegExp(kw, 'g')) || []).length;
+      foundKeywords.push({ word: kw, count: count });
+    }
+  });
+  analysis.keywords = foundKeywords.sort((a, b) => b.count - a.count);
+
+  // Identify weak modules (most mentioned with error context)
+  const moduleEntries = Object.entries(analysis.moduleHits).filter(([, v]) => v.count > 0);
+  moduleEntries.sort((a, b) => b[1].count - a[1].count);
+
+  // Top mentioned modules are likely the focus areas
+  if (moduleEntries.length > 0) {
+    const topMentioned = moduleEntries.slice(0, 3);
+    analysis.strongModules = topMentioned.map(([id, v]) => ({ ...v, reason: '出现频率最高，可能是重点学习模块' }));
+    const bottomMentioned = moduleEntries.slice(-3).filter(([, v]) => v.count <= 2);
+    analysis.weakModules = bottomMentioned.map(([id, v]) => ({ ...v, reason: '出现较少，建议加强该模块的练习' }));
+  }
+
+  // Generate suggestions
+  if (analysis.keywords.length > 0) {
+    const topErrorWord = analysis.keywords[0].word;
+    analysis.suggestions.push(`PDF中「${topErrorWord}」相关标记出现最多，建议重点回顾这些标记的题目`);
+  }
+  if (analysis.totalLines > 0 && analysis.totalLines < 50) {
+    analysis.suggestions.push('PDF内容较少，可能是单次练习笔记，建议积累更多题目后再次上传分析');
+  }
+  if (moduleEntries.length >= 3) {
+    const sortedByCount = moduleEntries.sort((a, b) => b[1].count - a[1].count);
+    analysis.suggestions.push(`重点模块「${sortedByCount[0][1].name}」内容最多（${sortedByCount[0][1].count}处提及），建议保持优势`);
+    if (sortedByCount.length > 3) {
+      const last = sortedByCount[sortedByCount.length - 1];
+      if (last[1].count <= 1) {
+        analysis.suggestions.push(`「${last[1].name}」几乎没有涉及，建议安排专项练习查漏补缺`);
+      }
+    }
+  }
+
+  // General suggestions
+  analysis.suggestions.push('建议将PDF中的错题逐道录入错题本，利用每周汇总功能持续追踪薄弱点');
+  analysis.suggestions.push('各模块建议均衡练习，避免偏科——重庆市考行测各模块分值权重需综合把握');
+
+  return analysis;
+}
+
+function showPDFAnalysisModal(analysis, filename) {
+  const moduleList = Object.values(analysis.moduleHits)
+    .filter(v => v.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  showModal(`
+    <h3>📄 PDF分析报告</h3>
+    <div style="font-size:12px;color:var(--hk-text-light);margin-bottom:12px;">文件：${filename} · ${analysis.totalLines}行文本</div>
+
+    ${moduleList.length > 0 ? `
+    <div class="summary-section">
+      <h4>📊 模块分布</h4>
+      <div style="max-height:150px;overflow-y:auto;">
+        ${moduleList.map(v => `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;">
+            <span style="width:70px;flex-shrink:0;">${v.icon} ${v.name}</span>
+            <div style="flex:1;height:8px;background:#FFE4EC;border-radius:4px;overflow:hidden;">
+              <div style="height:100%;background:linear-gradient(90deg,var(--hk-pink),var(--hk-hot-pink));border-radius:4px;width:${Math.min(100, v.count * 10)}%;"></div>
+            </div>
+            <span style="width:30px;text-align:right;font-weight:700;color:var(--hk-hot-pink);">${v.count}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ` : '<p style="color:var(--hk-text-light);text-align:center;">未识别到模块关键词，建议在PDF中添加更多题型标注</p>'}
+
+    ${analysis.keywords.length > 0 ? `
+    <div class="summary-section">
+      <h4>🔑 关键词统计</h4>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${analysis.keywords.slice(0, 8).map(k => `
+          <span class="error-tag">${k.word} ×${k.count}</span>
+        `).join('')}
+      </div>
+    </div>
+    ` : ''}
+
+    <div class="summary-section">
+      <h4>💡 分析建议</h4>
+      ${analysis.suggestions.map((s, i) => `
+        <div class="tip-card" style="margin-bottom:6px;">
+          <div class="tip-content" style="font-size:13px;">📌 ${s}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="hideModal()">关闭</button>
+    </div>
+  `);
 }
 
 // ==================== INITIALIZATION ====================
